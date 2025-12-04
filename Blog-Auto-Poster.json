@@ -1,0 +1,1032 @@
+{
+  "nodes": [
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1byKLeYIk_O4CJfh2OOKmB6rJqbiWOH5p9ms7K2QLvng",
+          "mode": "list",
+          "cachedResultName": "[TEMPLATE] n8n - High-Quality Blog Posts",
+          "cachedResultUrl": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Posts",
+          "cachedResultUrl": ""
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "status",
+              "lookupValue": "images-done"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -64,
+        -416
+      ],
+      "id": "c1b94e3d-edc2-42ce-a862-e8b731754a77",
+      "name": "Get Blog(s) in Sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "8QKZtmV4cknQTQDa",
+          "name": "Personal Google Sheets"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "documentURL": "={{ $('Get Blog(s) in Sheet').item.json['Article Link'] }}"
+      },
+      "type": "n8n-nodes-base.googleDocs",
+      "typeVersion": 2,
+      "position": [
+        384,
+        -416
+      ],
+      "id": "1d194004-7fe7-46f4-9307-4bf673fcb68f",
+      "name": "Get Blog Document",
+      "credentials": {
+        "googleDocsOAuth2Api": {
+          "id": "oZMCEYXo69IxRKe7",
+          "name": "Personal Google Docs"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "markdownToHtml",
+        "markdown": "={{ $json.content }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.markdown",
+      "typeVersion": 1,
+      "position": [
+        608,
+        -416
+      ],
+      "id": "4b0e5b91-c20a-45dd-876e-007cca10326e",
+      "name": "Markdown to HTML"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://mikaranja.com/wp-json/wp/v2/blog",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "wordpressApi",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "title",
+              "value": "={{ $('Get Blog(s) in Sheet').item.json['NEW:Title'] }}"
+            },
+            {
+              "name": "content",
+              "value": "={{ $('Markdown to HTML').item.json.data }}"
+            },
+            {
+              "name": "excerpt",
+              "value": "={{ $('Get Blog(s) in Sheet').item.json.Excerpt }}"
+            },
+            {
+              "name": "status",
+              "value": "draft"
+            },
+            {
+              "name": "author",
+              "value": "1"
+            },
+            {
+              "name": "slug",
+              "value": "={{ $('Get Blog(s) in Sheet').item.json['URL Slug'] }}"
+            },
+            {
+              "name": "ping_status",
+              "value": "open"
+            },
+            {
+              "name": "date",
+              "value": "={{ $('Schedule Date').item.json.randomDate }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        1056,
+        -416
+      ],
+      "id": "86ed4f5a-a7d2-43b7-82c8-9e67b8c62d56",
+      "name": "HTTP Request - POST Blog",
+      "credentials": {
+        "wordpressApi": {
+          "id": "QkTgVuYPlLGlXYwb",
+          "name": "Personal Wordpress"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "1byKLeYIk_O4CJfh2OOKmB6rJqbiWOH5p9ms7K2QLvng",
+          "mode": "list",
+          "cachedResultName": "[TEMPLATE] n8n - High-Quality Blog Posts",
+          "cachedResultUrl": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Posts",
+          "cachedResultUrl": ""
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "OG:Title": "={{ $('Loop Over Items - Blog').item.json['OG:Title'] }}",
+            "status": "uploaded"
+          },
+          "matchingColumns": [
+            "OG:Title"
+          ],
+          "schema": [
+            {
+              "id": "Website",
+              "displayName": "Website",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "OG:Title",
+              "displayName": "OG:Title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "OG:Keywords",
+              "displayName": "OG:Keywords",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Article Link",
+              "displayName": "Article Link",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Subfolder ID",
+              "displayName": "Subfolder ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "NEW:Title",
+              "displayName": "NEW:Title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "SEO:Title",
+              "displayName": "SEO:Title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "SEO:Description",
+              "displayName": "SEO:Description",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Content",
+              "displayName": "Content",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Excerpt",
+              "displayName": "Excerpt",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "URL Slug",
+              "displayName": "URL Slug",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Category",
+              "displayName": "Category",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Tags",
+              "displayName": "Tags",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Image ID",
+              "displayName": "Image ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Image Name",
+              "displayName": "Image Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Image Alt Text",
+              "displayName": "Image Alt Text",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Image Caption",
+              "displayName": "Image Caption",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Image Description",
+              "displayName": "Image Description",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Image URL",
+              "displayName": "Image URL",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1280,
+        -416
+      ],
+      "id": "eaa9fcca-0edb-4cd9-9518-1cbcdd5dd528",
+      "name": "Get Blog(s) in Sheet1",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "8QKZtmV4cknQTQDa",
+          "name": "Personal Google Sheets"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -960,
+        -248
+      ],
+      "id": "f07ce994-f986-4176-aa63-95a3cf2208f3",
+      "name": "When Executed by Another Workflow"
+    },
+    {
+      "parameters": {
+        "jsCode": "return [\n  {\n    json: {\n      numberOfRows: $input.all().length\n    }\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        384,
+        -608
+      ],
+      "id": "c915d3d9-2227-48fb-ab33-f1c28696a481",
+      "name": "Total Rows Processed Counter - Blogs"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Minimum and maximum future days\nconst minDaysAhead = 7;     // 1 week ahead\nconst maxDaysAhead = 14;    // 2 weeks ahead\n\n// Random offset in days\nconst randomDays = Math.floor(\n  Math.random() * (maxDaysAhead - minDaysAhead + 1)\n) + minDaysAhead;\n\n// Random hour and minute\nconst randomHour = Math.floor(Math.random() * 24);\nconst randomMinute = Math.floor(Math.random() * 60);\n\n// Construct future datetime\nconst d = new Date();\nd.setDate(d.getDate() + randomDays);\nd.setHours(randomHour);\nd.setMinutes(randomMinute);\nd.setSeconds(0);\n\n// Return as ISO — WordPress accepts this format\nreturn [\n  {\n    json: {\n      randomDate: d.toISOString()\n    }\n  }\n];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        832,
+        -416
+      ],
+      "id": "93b01539-1829-4efc-8445-d9273c34b17c",
+      "name": "Schedule Date"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1byKLeYIk_O4CJfh2OOKmB6rJqbiWOH5p9ms7K2QLvng",
+          "mode": "list",
+          "cachedResultName": "[TEMPLATE] n8n - High-Quality Blog Posts",
+          "cachedResultUrl": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1831279704,
+          "mode": "list",
+          "cachedResultName": "Images",
+          "cachedResultUrl": ""
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "Status",
+              "lookupValue": "pending"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -736,
+        -128
+      ],
+      "id": "764866d1-2ed4-470f-8581-4fa41f805ce8",
+      "name": "Get Images in Sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "8QKZtmV4cknQTQDa",
+          "name": "Personal Google Sheets"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        -512,
+        -128
+      ],
+      "id": "2b5ff0a6-31f0-4399-a414-b5852b5ae9a6",
+      "name": "Loop Over Items - Images"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        160,
+        -416
+      ],
+      "id": "3145fc94-0a43-40b7-8994-26767e0677c5",
+      "name": "Loop Over Items - Blog"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        608,
+        -56
+      ],
+      "id": "dbc88ac6-fd36-473e-a248-6260d09c16ab",
+      "name": "Wait - Images",
+      "webhookId": "ecfeab60-9639-4ad6-84a0-e8f8b274dcc3"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1504,
+        -368
+      ],
+      "id": "ef34aec8-094f-4129-a728-6cf0ab4d647c",
+      "name": "Wait - Posts",
+      "webhookId": "b9fdd5b0-4da2-4d06-b06b-c4a88da8e7bf"
+    },
+    {
+      "parameters": {
+        "jsCode": "return [\n  {\n    json: {\n      numberOfRows: $input.all().length\n    }\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -288,
+        -416
+      ],
+      "id": "98ae2b7a-e061-4fcb-83c9-19efb6cbcc0f",
+      "name": "Total Rows Processed Counter - Images"
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "={{ $json.Link.match(/\\/d\\/([^/]+)\\//)[1] }}",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        -288,
+        -128
+      ],
+      "id": "452d1eff-eafc-476d-a980-057505f08e89",
+      "name": "Download Image",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "ANnYLTnZkvzNQhwm",
+          "name": "Personal Google Drive"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://mikaranja.com/wp-json/wp/v2/media",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "wordpressApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "image/png"
+            },
+            {
+              "name": "Content-Disposition",
+              "value": "=attachment; filename=\"{{ $json.Title.toLowerCase() }}.png\""
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "binaryData",
+        "inputDataFieldName": "data",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        -64,
+        -128
+      ],
+      "id": "65812d13-f22a-4193-8d3a-8337dc809f5c",
+      "name": "HTTP Request - POST Image",
+      "credentials": {
+        "wordpressApi": {
+          "id": "QkTgVuYPlLGlXYwb",
+          "name": "Personal Wordpress"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "PATCH",
+        "url": "=https://mikaranja.com/wp-json/wp/v2/media/{{ $json.id }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "wordpressApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"title\": \"{{ $('Loop Over Items - Images').item.json['Title'] }}\",\n  \"alt_text\": \"{{ $('Loop Over Items - Images').item.json['Alt Text'] }}\",\n  \"caption\": \"{{ $('Loop Over Items - Images').item.json.Caption }}\",\n  \"description\": \"{{ $('Loop Over Items - Images').item.json.Description }}\"\n}\n ",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        160,
+        -128
+      ],
+      "id": "79a2b5fe-45f4-4f0c-a8ce-35ed3c2cf392",
+      "name": "HTTP Request - PATCH Image",
+      "credentials": {
+        "wordpressApi": {
+          "id": "QkTgVuYPlLGlXYwb",
+          "name": "Personal Wordpress"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "1byKLeYIk_O4CJfh2OOKmB6rJqbiWOH5p9ms7K2QLvng",
+          "mode": "list",
+          "cachedResultName": "[TEMPLATE] n8n - High-Quality Blog Posts",
+          "cachedResultUrl": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1831279704,
+          "mode": "list",
+          "cachedResultName": "Images",
+          "cachedResultUrl": ""
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Title": "={{ $('Loop Over Items - Images').item.json.Title }}",
+            "Status": "uploaded"
+          },
+          "matchingColumns": [
+            "Title"
+          ],
+          "schema": [
+            {
+              "id": "NEW:Title",
+              "displayName": "NEW:Title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Prompt",
+              "displayName": "Prompt",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Title",
+              "displayName": "Title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Alt Text",
+              "displayName": "Alt Text",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Caption",
+              "displayName": "Caption",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Description",
+              "displayName": "Description",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Placement",
+              "displayName": "Placement",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Link",
+              "displayName": "Link",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        384,
+        -128
+      ],
+      "id": "f59b14e8-daab-493b-b4d9-ec98425d07e8",
+      "name": "Update Image Sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "8QKZtmV4cknQTQDa",
+          "name": "Personal Google Sheets"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "249126910",
+        "text": "=Hello,\n\nThe n8n workflow has completed successfully:\n\n\nWorkflow Name: {{ $workflow.name }}\nCompletion Time: {{ $now }}\n\n\nBest regards,\nYour Automation System",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        608,
+        -608
+      ],
+      "id": "c3aa55da-98b4-4a67-979c-34c3b30c511c",
+      "name": "Telegram Notification",
+      "webhookId": "17b311cc-e37d-4823-8dad-fab6c9ab3eae",
+      "credentials": {
+        "telegramApi": {
+          "id": "fahPfXVFMJnVN3yy",
+          "name": "Personal Telegram"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 3
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -960,
+        -56
+      ],
+      "id": "f0042561-b27b-499b-82ed-ca254c98ce1c",
+      "name": "Schedule Trigger"
+    }
+  ],
+  "connections": {
+    "Get Blog(s) in Sheet": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items - Blog",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Blog Document": {
+      "main": [
+        [
+          {
+            "node": "Markdown to HTML",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Markdown to HTML": {
+      "main": [
+        [
+          {
+            "node": "Schedule Date",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request - POST Blog": {
+      "main": [
+        [
+          {
+            "node": "Get Blog(s) in Sheet1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Blog(s) in Sheet1": {
+      "main": [
+        [
+          {
+            "node": "Wait - Posts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Get Images in Sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Total Rows Processed Counter - Blogs": {
+      "main": [
+        [
+          {
+            "node": "Telegram Notification",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Date": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request - POST Blog",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Images in Sheet": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items - Images",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items - Images": {
+      "main": [
+        [
+          {
+            "node": "Total Rows Processed Counter - Images",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Download Image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items - Blog": {
+      "main": [
+        [
+          {
+            "node": "Total Rows Processed Counter - Blogs",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Get Blog Document",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait - Images": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items - Images",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait - Posts": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items - Blog",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Total Rows Processed Counter - Images": {
+      "main": [
+        [
+          {
+            "node": "Get Blog(s) in Sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download Image": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request - POST Image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request - POST Image": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request - PATCH Image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request - PATCH Image": {
+      "main": [
+        [
+          {
+            "node": "Update Image Sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Image Sheet": {
+      "main": [
+        [
+          {
+            "node": "Wait - Images",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Get Images in Sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "ec1706ca86cd1148a86b53cbabdb82cdf5e8f8643987cd41b7cbbaa86ba4cb0f"
+  }
+}
